@@ -5,4 +5,5 @@ export interface Env {
   OAUTH_REDIRECT_URIS?: string;
   MYWHOOSH_USERNAME?: string;
   MYWHOOSH_PASSWORD?: string;
+  TP_AUTH_COOKIE?: string;
 }
