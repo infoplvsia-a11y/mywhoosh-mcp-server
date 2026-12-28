@@ -114,7 +114,7 @@ A custom domain can be attached under the Worker's Settings → Domains & Routes
 
 ### TrainingPeaks (read-only, optional)
 
-Four extra tools, all prefixed `tp_`, enabled when TrainingPeaks credentials are configured: `tp_get_planned_workouts`, `tp_get_completed_workouts`, `tp_get_workout` and `tp_get_fitness` (daily CTL/ATL/TSB). Each date-range tool takes `start_date`/`end_date` (`YYYY-MM-DD`, max 90 days).
+Four extra tools, all prefixed `tp_`, enabled when TrainingPeaks credentials are configured: `tp_get_planned_workouts`, `tp_get_completed_workouts`, `tp_get_workout` and `tp_get_fitness` (daily CTL/ATL/TSB). `tp_get_fitness` needs TrainingPeaks Premium (performance chart). On a free plan TrainingPeaks answers 402 and the tool falls back to computing CTL/ATL/TSB from the TSS of completed workouts (previous 180 days as warm-up), flagged with `"estimated": true`. Each date-range tool takes `start_date`/`end_date` (`YYYY-MM-DD`, max 90 days).
 
 Two ways to authenticate (set one, or both):
 
