@@ -22,6 +22,8 @@ import {
 let cachedClient: MyWhooshClient | undefined;
 
 const DEVICE_ID_KV_KEY = 'mywhoosh-device-id';
+// Session cookie obtained by the TrainingPeaks auto-login, reused across isolates.
+const TP_COOKIE_KV_KEY = 'trainingpeaks-auth-cookie';
 
 // MyWhoosh ties sessions to the DeviceId sent at login and rejects a new
 // login with "already logged in from another device" if that device's prior
@@ -91,7 +93,15 @@ function buildServer(client: MyWhooshClient, env: Env): McpServer {
     });
   }
 
-  registerTrainingPeaksTools(server, () => env.TP_AUTH_COOKIE);
+  registerTrainingPeaksTools(server, () => ({
+    cookie: env.TP_AUTH_COOKIE,
+    username: env.TP_USERNAME,
+    password: env.TP_PASSWORD,
+    store: {
+      get: async () => (await env.OAUTH_KV.get(TP_COOKIE_KV_KEY)) ?? undefined,
+      set: (value) => env.OAUTH_KV.put(TP_COOKIE_KV_KEY, value),
+    },
+  }));
 
   return server;
 }

@@ -6,4 +6,6 @@ export interface Env {
   MYWHOOSH_USERNAME?: string;
   MYWHOOSH_PASSWORD?: string;
   TP_AUTH_COOKIE?: string;
+  TP_USERNAME?: string;
+  TP_PASSWORD?: string;
 }

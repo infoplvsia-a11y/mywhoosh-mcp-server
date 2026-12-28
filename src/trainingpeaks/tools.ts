@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { McpError, ErrorCode } from '@modelcontextprotocol/sdk/types.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { getFitness, getWorkout, listWorkouts, TrainingPeaksAuthError, type TpWorkout } from './client.js';
+import { getFitness, getWorkout, listWorkouts, TrainingPeaksAuthError, type TpAuth, type TpWorkout } from './client.js';
 
 const MAX_RANGE_DAYS = 90;
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
@@ -82,10 +82,10 @@ async function guarded(fn: () => Promise<CallToolResult>): Promise<CallToolResul
 
 /**
  * Registers the read-only TrainingPeaks tools (prefix "tp_") on an MCP server.
- * `getCookie` is called per request so the secret is read from the runtime
+ * `getAuth` is called per request so the secrets are read from the runtime
  * (Worker env / process.env) and never stored by this module.
  */
-export function registerTrainingPeaksTools(server: McpServer, getCookie: () => string | undefined): void {
+export function registerTrainingPeaksTools(server: McpServer, getAuth: () => TpAuth): void {
   server.tool(
     'tp_get_planned_workouts',
     'TrainingPeaks: workouts PLANNED (scheduled by you or your coach) between two dates, with planned duration, distance, TSS, IF, description and a status of "done" or "pending". Read-only. Max 90 days per call.',
@@ -93,7 +93,7 @@ export function registerTrainingPeaksTools(server: McpServer, getCookie: () => s
     ({ start_date, end_date }) =>
       guarded(async () => {
         checkRange(start_date, end_date);
-        const all = await listWorkouts(getCookie(), start_date, end_date);
+        const all = await listWorkouts(getAuth(), start_date, end_date);
         const planned = all.filter(isPlanned).map(plannedSummary);
         return json({ count: planned.length, workouts: planned });
       })
@@ -106,7 +106,7 @@ export function registerTrainingPeaksTools(server: McpServer, getCookie: () => s
     ({ start_date, end_date }) =>
       guarded(async () => {
         checkRange(start_date, end_date);
-        const all = await listWorkouts(getCookie(), start_date, end_date);
+        const all = await listWorkouts(getAuth(), start_date, end_date);
         const done = all.filter(isCompleted).map(completedSummary);
         return json({ count: done.length, workouts: done });
       })
@@ -118,7 +118,7 @@ export function registerTrainingPeaksTools(server: McpServer, getCookie: () => s
     { workout_id: z.number().int().positive().describe('TrainingPeaks workoutId.') },
     ({ workout_id }) =>
       guarded(async () => {
-        const w = await getWorkout(getCookie(), workout_id);
+        const w = await getWorkout(getAuth(), workout_id);
         let structure = w.structure;
         if (typeof structure === 'string') {
           try {
@@ -138,7 +138,7 @@ export function registerTrainingPeaksTools(server: McpServer, getCookie: () => s
     ({ start_date, end_date }) =>
       guarded(async () => {
         checkRange(start_date, end_date);
-        const rows = await getFitness(getCookie(), start_date, end_date);
+        const rows = await getFitness(getAuth(), start_date, end_date);
         const round = (n: number) => Math.round(n * 10) / 10;
         return json({
           count: rows.length,

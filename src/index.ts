@@ -77,7 +77,11 @@ function buildServer(tools: ToolModule[], client: MyWhooshClient): McpServer {
     });
   }
 
-  registerTrainingPeaksTools(server, () => process.env.TP_AUTH_COOKIE);
+  registerTrainingPeaksTools(server, () => ({
+    cookie: process.env.TP_AUTH_COOKIE,
+    username: process.env.TP_USERNAME,
+    password: process.env.TP_PASSWORD,
+  }));
 
   return server;
 }
