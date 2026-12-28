@@ -9,6 +9,14 @@
 const BASE_URL = 'https://tpapi.trainingpeaks.com';
 const TOKEN_SAFETY_MARGIN_MS = 60_000;
 
+/** TrainingPeaks answered 402: the feature is not part of the account's plan (e.g. the PMC needs Premium). */
+export class TrainingPeaksPlanError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'TrainingPeaksPlanError';
+  }
+}
+
 export class TrainingPeaksAuthError extends Error {
   constructor(message: string) {
     super(message);
@@ -230,6 +238,7 @@ async function tpFetch<T>(
       cache = undefined;
       continue;
     }
+    if (res.status === 402) throw new TrainingPeaksPlanError('TrainingPeaks returned 402: this feature is not included in the account plan.');
     if (res.status === 403) throw new TrainingPeaksAuthError(EXPIRED_MESSAGE);
     if (res.status === 404) throw new Error('TrainingPeaks returned 404: resource not found (check the id/dates).');
     if (!res.ok) throw new Error(`TrainingPeaks request failed: HTTP ${res.status} ${await readBodySnippet(res)}`);
