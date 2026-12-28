@@ -4,6 +4,6 @@
     "types": ["@cloudflare/workers-types", "node"],
     "noEmit": true
   },
-  "include": ["src/workers/**/*", "src/tools/**/*", "src/clients/**/*", "src/constants.ts"],
+  "include": ["src/workers/**/*", "src/tools/**/*", "src/clients/**/*", "src/trainingpeaks/**/*", "src/constants.ts"],
   "exclude": ["node_modules"]
 }

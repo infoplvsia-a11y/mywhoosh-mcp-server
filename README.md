@@ -95,7 +95,7 @@ Since this server disables dynamic client registration, a client that can't be g
 1. **Create the KV namespace.** Dashboard → Storage & Databases → KV → Create. Name it e.g. `mywhoosh-oauth`. Copy its namespace ID.
 2. **Put the ID in `wrangler.jsonc`.** Replace `REPLACE_WITH_KV_NAMESPACE_ID` in the committed `wrangler.jsonc` with that ID, commit, and push. This has to live in the repo (not just the dashboard) so it survives future Git-triggered redeploys.
 3. **Connect the repo.** Dashboard → Workers & Pages → Create → Import a repository (Workers Builds) → pick this repo/branch. Cloudflare reads `wrangler.jsonc` and deploys `src/workers/worker.ts`.
-4. **Add secrets.** On the Worker's page → Settings → **Runtime variables and secrets** → Add variable, as *Secret*: `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, and optionally `MYWHOOSH_USERNAME`/`MYWHOOSH_PASSWORD` for auto-login. These live outside the repo, unlike the KV id. Don't use the separate "Variables and Secrets" section: values saved there did not reach the Worker at runtime in our setup, and `/authorize` failed with `Unknown client_id`.
+4. **Add secrets.** On the Worker's page → Settings → **Runtime variables and secrets** → Add variable, as *Secret*: `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, and optionally `MYWHOOSH_USERNAME`/`MYWHOOSH_PASSWORD` for auto-login, and `TP_AUTH_COOKIE` to enable the TrainingPeaks tools. These live outside the repo, unlike the KV id. Don't use the separate "Variables and Secrets" section: values saved there did not reach the Worker at runtime in our setup, and `/authorize` failed with `Unknown client_id`.
 5. **Redeploy** (Settings changes generally trigger one automatically; otherwise trigger a deployment from the dashboard).
 6. **Verify** `https://<your-worker>.workers.dev/healthz` returns `{"status":"ok"}`, then add the connector in Claude as described above using `https://<your-worker>.workers.dev/mcp`.
 
@@ -111,6 +111,14 @@ A custom domain can be attached under the Worker's Settings → Domains & Routes
 - **Remote by design**: Streamable HTTP transport protected by its own OAuth 2.1 server, runnable on Node or as a Cloudflare Worker, with optional automatic MyWhoosh login from environment secrets.
 
 ## Available tools
+
+### TrainingPeaks (read-only, optional)
+
+Four extra tools, all prefixed `tp_`, enabled when the `TP_AUTH_COOKIE` secret is set: `tp_get_planned_workouts`, `tp_get_completed_workouts`, `tp_get_workout` and `tp_get_fitness` (daily CTL/ATL/TSB). Each date-range tool takes `start_date`/`end_date` (`YYYY-MM-DD`, max 90 days).
+
+`TP_AUTH_COOKIE` is the value of the `Production_tpAuth` cookie: log in at app.trainingpeaks.com → DevTools → Application → Cookies → copy `Production_tpAuth`. Store it as a secret (Worker: Runtime variables and secrets; Node: environment variable), never in the repo. When it expires the tools return a clear "session expired" error: copy a fresh cookie and update the secret.
+
+### MyWhoosh tools
 
 47 tools. All of them need an authenticated MyWhoosh session (see `MYWHOOSH_USERNAME`/`MYWHOOSH_PASSWORD`, or call `login`) except `login`, `registerUser`, `getMaintenanceStatus` and `getEnvironmentByAppVersion`. Parameters marked with `?` are optional.
 

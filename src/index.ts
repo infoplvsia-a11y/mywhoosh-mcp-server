@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { MyWhooshClient } from './clients/mywhoosh.js';
 import { SingleClientOAuthProvider } from './auth/oauthProvider.js';
 import type { ToolModule } from './tools/types.js';
+import { registerTrainingPeaksTools } from './trainingpeaks/tools.js';
 import { SERVER_NAME, APP_VERSION } from './constants.js';
 
 dotenv.config();
@@ -75,6 +76,8 @@ function buildServer(tools: ToolModule[], client: MyWhooshClient): McpServer {
       }
     });
   }
+
+  registerTrainingPeaksTools(server, () => process.env.TP_AUTH_COOKIE);
 
   return server;
 }

@@ -3,6 +3,7 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import { McpError, ErrorCode } from '@modelcontextprotocol/sdk/types.js';
 import { MyWhooshClient } from '../clients/mywhoosh.js';
 import { tools } from '../tools/index.js';
+import { registerTrainingPeaksTools } from '../trainingpeaks/tools.js';
 import { SERVER_NAME, APP_VERSION } from '../constants.js';
 import type { Env } from './env.js';
 import {
@@ -76,7 +77,7 @@ async function getClient(env: Env): Promise<MyWhooshClient> {
   return client;
 }
 
-function buildServer(client: MyWhooshClient): McpServer {
+function buildServer(client: MyWhooshClient, env: Env): McpServer {
   const server = new McpServer({ name: SERVER_NAME, version: APP_VERSION });
 
   for (const tool of tools) {
@@ -89,6 +90,8 @@ function buildServer(client: MyWhooshClient): McpServer {
       }
     });
   }
+
+  registerTrainingPeaksTools(server, () => env.TP_AUTH_COOKIE);
 
   return server;
 }
@@ -161,7 +164,7 @@ export default {
       }
 
       const client = await getClient(env);
-      const server = buildServer(client);
+      const server = buildServer(client, env);
       const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined });
       await server.connect(transport);
 
